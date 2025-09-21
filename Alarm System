@@ -1,0 +1,144 @@
+/*
+
+*/
+#include <LiquidCrystal.h>
+#include <IRremote.hpp>
+//Initialise the LCD with the arduino. LiquidCrystal(rs, enable, d4, d5, d6, d7)
+int rs = 11;
+int enable = 10;
+int d4 = 7;
+int d5 = 6;
+int d6 = 5;
+int d7 = 3;
+
+LiquidCrystal lcd(rs, enable, d4, d5, d6, d7);
+
+int buzz = 2;
+int green = 13;
+int red = 12;
+int trig = 9;
+int echo = 8;
+int ir = 4;
+
+
+
+void setup() {
+  pinMode(buzz, OUTPUT);
+  pinMode(green, OUTPUT);
+  pinMode(red, OUTPUT);
+  pinMode(trig, OUTPUT);
+  pinMode(echo, INPUT);
+  lcd.begin(16,2);
+  Serial.begin(9600);
+  IrReceiver.begin(ir);
+  lcd.setCursor(7, 0);
+  lcd.print("ALL");
+  lcd.setCursor(6, 1);
+  lcd.print("CLEAR");
+  digitalWrite(green, HIGH);
+  digitalWrite(red, LOW);
+  
+  
+  
+  
+}
+
+void loop() {
+  int count=0;
+  delayMicroseconds(10);
+  digitalWrite(trig, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(trig, LOW);
+  int traveltime = pulseIn(echo, HIGH);
+  delay(25);
+  Serial.println(traveltime);
+  delay(500);
+  
+  if(traveltime<300&&traveltime>0){
+  lcd.clear();
+  lcd.setCursor(6, 0);
+  lcd.print("DOOR");
+  lcd.setCursor(5, 1);
+  lcd.print("BREACH");
+  digitalWrite(red, HIGH);
+  digitalWrite(green, LOW);
+  
+  while(IrReceiver.decode()==0){
+    digitalWrite(buzz, HIGH);
+    delay(50);
+    digitalWrite(buzz, LOW);
+    delay(450);
+  }
+  Serial.println(IrReceiver.decodedIRData.decodedRawData, HEX);
+  delay(500);
+  IrReceiver.resume();
+  
+  if(IrReceiver.decodedIRData.decodedRawData==0xE31CFF00){//five
+    count++;
+    while(IrReceiver.decode()==0){
+    digitalWrite(buzz, HIGH);
+    delay(50);
+    digitalWrite(buzz, LOW);
+    delay(450);
+    }
+    Serial.println(IrReceiver.decodedIRData.decodedRawData, HEX);
+    delay(500);
+    IrReceiver.resume();
+    
+    if(IrReceiver.decodedIRData.decodedRawData==0xE916FF00){//zero
+      count++;
+      while(IrReceiver.decode()==0){
+      digitalWrite(buzz, HIGH);
+      delay(50);
+      digitalWrite(buzz, LOW);
+      delay(450);
+      }
+      Serial.println(IrReceiver.decodedIRData.decodedRawData, HEX);
+      delay(500);
+      IrReceiver.resume();
+      
+      if(IrReceiver.decodedIRData.decodedRawData==0xA15EFF00){//three
+        count++;
+        while(IrReceiver.decode()==0){
+        digitalWrite(buzz, HIGH);
+        delay(50);
+        digitalWrite(buzz, LOW);
+        delay(450);
+        }
+        Serial.println(IrReceiver.decodedIRData.decodedRawData, HEX);
+        delay(500);
+        IrReceiver.resume();
+        
+        if(IrReceiver.decodedIRData.decodedRawData==0xA55AFF00){//six
+          count++;
+        }
+      }
+    }
+  }
+  if(count==4){
+    digitalWrite(buzz, LOW);
+    lcd.clear();
+    lcd.setCursor(7, 0);
+    lcd.print("ALL");
+    lcd.setCursor(6, 1);
+    lcd.print("CLEAR");
+    digitalWrite(green, HIGH);
+    digitalWrite(red, LOW);
+  }
+  else{
+    lcd.clear();
+    lcd.setCursor(3,0);
+    lcd.print("WRONG CODE");
+    lcd.setCursor(1,1);
+    lcd.print("CALLING POLICE");
+    digitalWrite(red, HIGH);
+    digitalWrite(green, LOW);
+    for(int i = 0; i< 50; i++){
+      digitalWrite(buzz, HIGH);
+      delay(50);
+      digitalWrite(buzz, LOW);
+      delay(200);
+    }
+  }
+  }
+}
