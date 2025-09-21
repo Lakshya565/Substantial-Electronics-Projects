@@ -1,0 +1,45 @@
+#include "SevSeg.h"
+SevSeg sevseg; 
+int button = A0;
+int buttonVal;
+int num = 0;
+
+void setup(){
+  byte numDigits = 4;
+  byte digitPins[] = {10, 11, 12, 13};
+  byte segmentPins[] = {9, 2, 3, 5, 6, 8, 7, 4};
+
+  bool resistorsOnSegments = true; 
+  bool updateWithDelaysIn = true;
+  byte hardwareConfig = COMMON_CATHODE; 
+  sevseg.begin(hardwareConfig, numDigits, digitPins, segmentPins, resistorsOnSegments);
+  sevseg.setBrightness(100);
+
+  pinMode(button, INPUT);
+  Serial.begin(9600);
+}
+
+void loop(){
+  buttonVal = analogRead(button);
+  Serial.println(buttonVal);
+  if(buttonVal == 0){
+    for(int i = num; i<=9999; i++){
+      sevseg.setNumber(i, 2);
+      sevseg.refreshDisplay();
+      buttonVal = analogRead(button);
+      Serial.println(buttonVal);
+      delayMicroseconds(9500);*
+      if(buttonVal == 1023){
+        num = i;
+        break;
+      }
+    }
+  }
+  else{
+    while(buttonVal == 1023){
+      sevseg.setNumber(num, 2);
+      sevseg.refreshDisplay();
+      buttonVal = analogRead(button);
+    }
+  }
+}
