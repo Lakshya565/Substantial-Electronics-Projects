@@ -1,0 +1,190 @@
+/*
+
+*/
+#include <LiquidCrystal.h>
+#include <IRremote.hpp>
+//Initialise the LCD with the arduino. LiquidCrystal(rs, enable, d4, d5, d6, d7)
+int rs = 13;
+int enable = 12;
+int d4 = 11;
+int d5 = 10;
+int d6 = 9;
+int d7 = 8;
+
+LiquidCrystal lcd(rs, enable, d4, d5, d6, d7);
+
+int ir = 6;
+
+String str1;
+String str2;
+String commander;
+int num1;
+int num2;
+int count;
+String op;
+
+void setup() {
+  lcd.begin(16,2);
+  Serial.begin(9600);
+  IrReceiver.begin(ir);
+}
+
+void loop() {
+    lcd.clear();
+    str1 = "";
+    str2 = "";
+    count = 1;
+    op = "";
+    while(count == 1){
+      lcd.setCursor(0,0);
+      lcd.print("First: ");
+      while(IrReceiver.decode()==0){
+        
+      }
+      str1 += numCheck(IrReceiver.decodedIRData.decodedRawData);
+      lcd.setCursor(7, 0);
+      lcd.print(str1);
+      delay(250);
+      IrReceiver.resume();
+      if(IrReceiver.decodedIRData.decodedRawData == 0xB847FF00){
+          num1 = str1.toInt();
+          count++;
+      }
+    }
+  while(count == 2){
+      lcd.setCursor(0,1);
+      lcd.print("Second: ");
+      while(IrReceiver.decode()==0){
+        
+      }
+      str2 += numCheck(IrReceiver.decodedIRData.decodedRawData);
+      lcd.setCursor(8,1);
+      lcd.print(str2);
+      delay(250);
+      IrReceiver.resume();
+      if(IrReceiver.decodedIRData.decodedRawData == 0xB847FF00){
+          num2 = str2.toInt();
+          count++;
+      }
+  }
+  while(count == 3){
+      lcd.clear();
+      lcd.setCursor(0,0);
+      lcd.print("Operation: ");
+      while(IrReceiver.decode()==0){
+        
+      }
+      op = symbolCheck(IrReceiver.decodedIRData.decodedRawData);
+      lcd.print(op);
+      delay(250);
+      IrReceiver.resume();
+    
+      while(IrReceiver.decode()==0){
+        
+      }
+      if(IrReceiver.decodedIRData.decodedRawData == 0xB847FF00){
+        lcd.clear();
+        lcd.setCursor(0,0);
+        lcd.print(calc(num1, num2, op));
+        lcd.setCursor(0,1);
+        lcd.print("PWR to clear");
+        IrReceiver.resume();
+        count++;
+      }
+      
+  }
+  while(count == 4){
+    while(IrReceiver.decode()==0){
+        
+    }
+    delay(250);
+    if(IrReceiver.decodedIRData.decodedRawData == 0xBA45FF00){
+          count++;
+    }
+    IrReceiver.resume();
+  } 
+}
+
+double calc(int i1, int i2, String oper){
+  //check for each symbol and do according operation
+  if(oper == "+"){
+    return i1+i2;
+  }
+  if(oper == "-"){
+    return i1-i2;
+  }
+  if(oper == "x"){
+    return i1*i2;
+  }
+  if(oper == "/"){
+    return (double)i1/i2;
+  }
+}
+
+String numCheck (long a){
+  if (a==0xE916FF00){
+    commander="0";
+    return (commander);
+  }
+  else if (a==0xF30CFF00){
+    commander="1";
+    return (commander);
+  }
+  else if (a==0xE718FF00){
+    commander="2";
+    return (commander);
+  } 
+  else if (a==0xA15EFF00){
+    commander="3";
+    return (commander);
+  }
+  else if (a==0xF708FF00){
+    commander="4";
+    return (commander);
+  }
+  else if (a==0xE31CFF00){
+    commander="5";
+    return (commander);
+  }
+  else if (a==0xA55AFF00){
+    commander="6";
+    return (commander);
+  }
+  else if (a==0xBD42FF00){
+    commander="7";
+    return (commander);
+  }
+  else if (a==0xAD52FF00){
+    commander="8";
+    return(commander);
+  }
+  else if (a==0xB54AFF00){
+    commander="9";
+    return (commander);
+  }
+  else{
+    return "";
+  }
+}
+
+String symbolCheck(long a){
+    //Check for vol+, vol-, fast forward, fast backward
+    //return operation in string format
+  if (a==0xB946FF00){
+    commander="+";
+    return (commander);
+  }
+  if (a==0xBB44FF00){
+    commander="/";
+    return (commander);
+  }
+  if (a==0xBC43FF00){
+    commander="x";
+    return (commander);
+  }
+  if (a==0xEA15FF00){
+    commander="-";
+    return (commander);
+  }
+}
+  
