@@ -1,0 +1,94 @@
+  /*
+
+*/
+# include <Servo.h>
+int s1=2;
+Servo xboy;
+int s2=3;
+Servo yboy;
+
+int light = 5;
+
+int x=A5;
+int xval;
+int y=A4;
+int yval;
+
+int sw=4;
+int swval;
+int state = 0;
+int swold = 1;
+
+int xmemory = 90;
+int ymemory = 90;
+int increment = 5;
+int a = 100;
+int max = 180;
+int min = 0;
+void setup() {
+  Serial.begin(9600);
+  pinMode(sw, INPUT_PULLUP);
+  pinMode(x, INPUT);
+  pinMode(y, INPUT);
+  pinMode(light, OUTPUT);
+  xboy.attach(s1);
+  yboy.attach(s2);
+  xboy.write(xmemory);
+  yboy.write(ymemory);
+}
+
+void loop() {
+  xval=analogRead(x);
+  yval=analogRead(y);
+  swval=digitalRead(sw);
+  Serial.print("X = ");
+  Serial.print(xval);
+  Serial.print(", Y = ");
+  Serial.print(yval);
+  Serial.print(", Switch = ");
+  Serial.println(swval);
+  delay(200);
+  //joystick directions connect to servo directions
+  if(xval>900){
+    xmemory += increment;
+    xboy.write(xmemory);
+  }
+  if(xval<100){
+    xmemory -= increment;
+    xboy.write(xmemory);
+  }
+  if(yval>900){
+    ymemory += increment;
+    yboy.write(ymemory);
+  }
+  if(yval<100){
+    ymemory -= increment;
+    yboy.write(ymemory);
+  }
+  //checks to not break the servo
+  if(xmemory>=max){
+    xmemory = max-increment;
+  }
+  if(xmemory<=min){
+    xmemory = min+increment;
+  }
+  if(ymemory>=max){
+    ymemory = max-increment;
+  }
+  if(ymemory<=min){
+    ymemory = min+increment;
+  }
+  
+  if(swold==0 && swval==1){
+    delay(a);
+    if(state==0){
+      digitalWrite(light, HIGH);
+      state=1;
+    }
+    else{
+      digitalWrite(light, LOW);
+      state=0;
+    }
+  }
+  swold=swval;
+}
