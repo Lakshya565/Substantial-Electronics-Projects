@@ -1,0 +1,22 @@
+#include <Servo.h>
+int servo=9;
+int photo=A0;
+int val;
+Servo bigboy;
+void setup() {
+  Serial.begin(9600);
+  bigboy.attach(servo);
+  pinMode(photo, INPUT);
+}
+void loop() {
+  val=analogRead(photo);
+  Serial.println(val);
+  delay(75);
+  if(val<=15){
+    bigboy.write(100);
+  }
+  else{
+    bigboy.write(90);
+  }
+  
+}
